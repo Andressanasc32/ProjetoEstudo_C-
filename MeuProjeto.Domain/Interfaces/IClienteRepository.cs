@@ -1,7 +1,5 @@
 ﻿using MeuProjeto.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
+
 
 namespace MeuProjeto.Domain.Interfaces;
 
@@ -21,4 +19,7 @@ public interface IClienteRepository
     //um contrato". Se na interface estiver AdicionarAsync, no repositório também terá
     //que estar AdicionarAsync.
     Task<Usuarios> ObterPorIdAsync(int id);
+
+    Task<Usuarios> ObterPorEmail(string email);
+
 }
