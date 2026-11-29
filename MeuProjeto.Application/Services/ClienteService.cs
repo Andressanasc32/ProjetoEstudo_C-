@@ -1,13 +1,14 @@
 ﻿using MeuProjeto.Application.DTOs;
 using MeuProjeto.Domain.Entities;
+using MeuProjeto.Domain.Interfaces; // ou o namespace correto onde está o seu IClienteRepository
 
 namespace MeuProjeto.Application.Services;
     public class ClienteService
     {
         private readonly IClienteRepository _clienteRepository;
-        public ClienteRepository(IClienteRepository _clienteRepository)
+        public ClienteService(IClienteRepository clienteRepository)
         {
-                IClienteRepository = _clienteRepository;
+                _clienteRepository = clienteRepository;
         }
 
         public async Task CadastrarUsuario(ClienteDto dto)
@@ -24,7 +25,7 @@ namespace MeuProjeto.Application.Services;
             }
 
             var New_Usuario = new Usuarios(dto.Nome,dto.Email,dto.Senha);
-            _clienteRepository.AdicionarUsuarioAsync(New_Usuario);
-    }
+            await _clienteRepository.AdicionarAsync(New_Usuario);
+        }
     }
 

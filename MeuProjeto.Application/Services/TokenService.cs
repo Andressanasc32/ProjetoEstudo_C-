@@ -7,7 +7,7 @@ using MeuProjeto.Domain.Entities;
 
 namespace MeuProjeto.Application.Services
 {
-    internal class TokenService
+    public class TokenService
     {
         private readonly string _chaveSecreta;
 

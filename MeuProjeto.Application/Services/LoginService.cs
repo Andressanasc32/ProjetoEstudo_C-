@@ -1,4 +1,5 @@
 ﻿using MeuProjeto.Application.DTOs;
+using MeuProjeto.Domain.Interfaces; // ou o namespace correto onde está o seu IClienteRepository
 namespace MeuProjeto.Application.Services;
     public class LoginService
     {
