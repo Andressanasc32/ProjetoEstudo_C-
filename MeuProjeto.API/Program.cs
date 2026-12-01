@@ -1,14 +1,14 @@
+using MeuProjeto.Domain.Interfaces;
 using MeuProjeto.Infrastructure.Data;
-using Microsoft.Extensions.Configuration;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
+using MeuProjeto.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 
 // Configuração do Swagger tradicional
+builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddAuthorization();
 
 // Configuração do CORS (para a página HTML conversar com a API)
 builder.Services.AddCors(options =>
@@ -24,6 +24,8 @@ builder.Services.AddCors(options =>
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+builder.Services.AddScoped<IClienteRepository, ClienteRepository>();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -33,10 +35,11 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-// ATIVAR ARQUIVOS ESTÁTICOS (Para servir o seu index.html da pasta wwwroot)
-app.UseStaticFiles();
-
 app.UseHttpsRedirection();
+
+// Servir wwwroot/Index.html ao acessar a raiz e os demais arquivos estáticos.
+app.UseDefaultFiles();
+app.UseStaticFiles();
 
 app.UseCors("PermitirTudo");
 
