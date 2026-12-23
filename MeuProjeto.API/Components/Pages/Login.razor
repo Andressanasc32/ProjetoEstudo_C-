@@ -1,0 +1,69 @@
+﻿@page "/Login"
+@inject NavigationManager Navigation
+
+<div class="login-container">
+   <div class="login-card">
+       <h2>DelRio - Login</h2>
+        
+       <div class="mb-3">
+            <label>E-mail</label>
+            <input type="email" class="form-control" @bind="loginModel.Email" placeholder="usuario@dellrio.com.br" />
+        </div>
+
+        <div class="mb-3">
+            <label>Senha</label>
+            <input type="password" class="form-control" @bind="loginSenha.Senha" placeholder="********" />
+        </div>
+
+        <button class="btn btn-primary w-100" @onclick="FazerLogin">Entrar</button>
+    </div>
+ </div>
+
+@code{
+
+@using MeuProjeto.Application.DTOs;
+
+    private LoginDto loginModel = new();
+    private string mensagemErro = "";
+
+    private void FazerLogin()
+    {
+        // TODO: Chamar aqui o seu serviço de autenticação do backend
+
+        if(string.IsNullOrWhiteSpace(loginModel.Email)|| string.IsNullOrWhiteSpace(loginModel.Senha))
+        {
+            mensagemErro = "Por favor, preencha todos os campos.";
+            return;
+        }
+
+        if(!IsValidEmail(loginModel.Email))
+        {
+            mensagemErro = "Por favor, informe um email válido.";
+            return;
+        }
+
+        if(loginModel.Senha.Length < 4)
+        {
+            mensagemErro = "A senha deve ter no mínimo 4 caracteres.";
+            return;
+        }
+        
+        mensagemErro = ""; // Limpa a mensagem de erro se tudo estiver correto
+
+        // Redireciona para o painel central após o sucesso
+        Navigation.NavigateTo("/Dashboard");
+    }
+
+    private bool IsValidEmail(string email)
+    {
+        try
+        {
+            var addr = new System.Net.Mail.MailAddress(email);
+            return addr.Address == email;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+}
