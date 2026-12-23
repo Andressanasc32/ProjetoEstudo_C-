@@ -18,8 +18,8 @@ public interface IClienteRepository
     //e os mesmos parâmetros definidos na interface, porque a classe está "assinando
     //um contrato". Se na interface estiver AdicionarAsync, no repositório também terá
     //que estar AdicionarAsync.
-    Task<Usuarios> ObterPorIdAsync(int id);
+    Task<Usuarios?> ObterPorIdAsync(int id);
 
-    Task<Usuarios> ObterPorEmail(string email);
+    Task<Usuarios?> ObterPorEmailAsync(string email);
 
 }

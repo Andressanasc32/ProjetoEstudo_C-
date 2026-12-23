@@ -5,9 +5,10 @@ using System.Security.Claims;
 using System.Text;
 using MeuProjeto.Domain.Entities;
 
+
 namespace MeuProjeto.Application.Services
 {
-    internal class TokenService
+    public class TokenService
     {
         private readonly string _chaveSecreta;
 
@@ -27,7 +28,7 @@ namespace MeuProjeto.Application.Services
             {
             new Claim(ClaimTypes.NameIdentifier, usuario.IdUsuario.ToString()),
             new Claim(ClaimTypes.Email, usuario.Email)
-        });
+            });
 
             var tokenDescriptor = new SecurityTokenDescriptor
             {

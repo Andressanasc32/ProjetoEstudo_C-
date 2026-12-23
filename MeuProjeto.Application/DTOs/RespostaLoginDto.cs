@@ -4,7 +4,7 @@ using System.Text;
 
 namespace MeuProjeto.Application.DTOs
 {
-    internal class RespostaLoginDto
+    public class RespostaLoginDto
     {
         public string Token { get; set; } = string.Empty;// Inicializado para evitar o erro de nulo
         public string Email { get; set; } = string.Empty; // Inicializado para evitar o erro de nulo

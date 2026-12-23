@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.OpenApi;
 var builder = WebApplication.CreateBuilder(args);
 
 // Adiciona suporte aos seus controllers
