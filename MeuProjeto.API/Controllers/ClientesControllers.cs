@@ -22,7 +22,10 @@ public class ClientesControllers : ControllerBase
         {
             return BadRequest("Usuário inválido.");
         }
-
+        if(string.IsNullOrWhiteSpace(usuarios.Email) || string.IsNullOrWhiteSpace(usuarios.Senha))
+        {
+            return BadRequest("E-mail e senha são obrigatórios.");
+        }
         await _clienteRepository.AdicionarAsync(usuarios);
         return Ok("Usuário cadastrado com sucesso.");
     }
@@ -40,7 +43,7 @@ public class ClientesControllers : ControllerBase
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] Usuarios usuarios)
     {  
-        var usuarioExistente = await _clienteRepository.ObterPorEmail(usuarios.Email);
+        var usuarioExistente = await _clienteRepository.ObterPorEmailAsync(usuarios.Email);
         if (usuarioExistente == null)
         {
             return Unauthorized(new { mensagem = "E-mail ou senha inválidos." });

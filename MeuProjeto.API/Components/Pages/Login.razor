@@ -1,69 +1,203 @@
 ﻿@page "/Login"
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Components.Forms
 @inject NavigationManager Navigation
 
-<div class="login-container">
-   <div class="login-card">
-       <h2>DelRio - Login</h2>
-        
-       <div class="mb-3">
-            <label>E-mail</label>
-            <input type="email" class="form-control" @bind="loginModel.Email" placeholder="usuario@dellrio.com.br" />
-        </div>
+<PageTitle>@(modoCadastro ? "Criar conta" : "Entrar")</PageTitle>
 
-        <div class="mb-3">
-            <label>Senha</label>
-            <input type="password" class="form-control" @bind="loginSenha.Senha" placeholder="********" />
-        </div>
+<div class="auth-page">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
 
-        <button class="btn btn-primary w-100" @onclick="FazerLogin">Entrar</button>
+    <div class="auth-card">
+        <aside class="auth-brand">
+            <div class="brand-logo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18" /><path d="M7 15l4-4 3 3 6-6" /></svg>
+                <span>MeuProjeto</span>
+            </div>
+
+            <div class="brand-text">
+                <h2>Seu painel de gestão em um só lugar.</h2>
+                <p>Acompanhe clientes, indicadores e operações com rapidez e segurança.</p>
+            </div>
+
+            <ul class="brand-list">
+                <li><span class="check">✓</span> Cadastro de clientes simplificado</li>
+                <li><span class="check">✓</span> Dashboard com visão geral</li>
+                <li><span class="check">✓</span> Acesso seguro de qualquer lugar</li>
+            </ul>
+        </aside>
+
+        <section class="auth-form-area">
+            <div class="tabs @(modoCadastro ? "is-cadastro" : "")" role="tablist">
+                <span class="tab-indicator"></span>
+                <button type="button" role="tab" class="tab @(!modoCadastro ? "active" : "")" aria-selected="@(!modoCadastro)" @onclick="() => DefinirModo(false)">Entrar</button>
+                <button type="button" role="tab" class="tab @(modoCadastro ? "active" : "")" aria-selected="@modoCadastro" @onclick="() => DefinirModo(true)">Criar conta</button>
+            </div>
+
+            @* @key força o Blazor a recriar o bloco ao trocar de modo, disparando a animação de entrada *@
+            <div class="form-content" @key="modoCadastro">
+                <header class="form-header">
+                    <h1>@(modoCadastro ? "Crie sua conta" : "Bem-vindo de volta")</h1>
+                    <p>@(modoCadastro ? "Leva menos de um minuto." : "Entre com seu e-mail e senha.")</p>
+                </header>
+
+                @* No login o modelo é o LoginDto; no cadastro, o ClienteDto *@
+                <EditForm Model="@ModeloAtual" OnValidSubmit="EnviarFormulario" FormName="authForm" novalidate>
+                    @* Lê os atributos [Required]/[EmailAddress]/[MinLength] do DTO e valida os campos *@
+                    <DataAnnotationsValidator />
+
+                    @if (modoCadastro)
+                    {
+                        <div class="field">
+                            <label for="nome">Nome completo</label>
+                            <div class="input-wrap">
+                                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+                                <InputText id="nome" class="form-control" autocomplete="name" @bind-Value="formCadastro.Nome" placeholder="Seu nome" />
+                            </div>
+                            <ValidationMessage For="() => formCadastro.Nome" class="field-error" />
+                        </div>
+                    }
+
+                    <div class="field">
+                        <label for="email">E-mail</label>
+                        <div class="input-wrap">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg>
+                            @if (modoCadastro)
+                            {
+                                <InputText id="email" type="email" class="form-control" autocomplete="email" @bind-Value="formCadastro.Email" placeholder="seuemail@exemplo.com" />
+                            }
+                            else
+                            {
+                                <InputText id="email" type="email" class="form-control" autocomplete="email" @bind-Value="formModel.Email" placeholder="seuemail@exemplo.com" />
+                            }
+                        </div>
+                        @if (modoCadastro)
+                        {
+                            <ValidationMessage For="() => formCadastro.Email" class="field-error" />
+                        }
+                        else
+                        {
+                            <ValidationMessage For="() => formModel.Email" class="field-error" />
+                        }
+                    </div>
+
+                    <div class="field">
+                        <div class="label-row">
+                            <label for="senha">Senha</label>
+                            @if (!modoCadastro)
+                            {
+                                <a class="link-muted" href="#" @onclick:preventDefault>Esqueceu a senha?</a>
+                            }
+                        </div>
+                        <div class="input-wrap">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+                            @if (modoCadastro)
+                            {
+                                <InputText id="senha" type="@(mostrarSenha ? "text" : "password")" class="form-control has-action"
+                                           autocomplete="new-password" @bind-Value="formCadastro.Senha" placeholder="••••••••" />
+                            }
+                            else
+                            {
+                                <InputText id="senha" type="@(mostrarSenha ? "text" : "password")" class="form-control has-action"
+                                           autocomplete="current-password" @bind-Value="formModel.Senha" placeholder="••••••••" />
+                            }
+                            <button type="button" class="input-action" @onclick="() => mostrarSenha = !mostrarSenha"
+                                    aria-label="@(mostrarSenha ? "Ocultar senha" : "Mostrar senha")">
+                                @if (mostrarSenha)
+                                {
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18" /><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" /><path d="M9.9 5.1A9.8 9.8 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.6 6.6C3.9 8.4 2 12 2 12s4 7 10 7a9.7 9.7 0 0 0 5.4-1.6" /></svg>
+                                }
+                                else
+                                {
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
+                                }
+                            </button>
+                        </div>
+                        @if (modoCadastro)
+                        {
+                            <ValidationMessage For="() => formCadastro.Senha" class="field-error" />
+                            <small class="hint">Mínimo de 4 caracteres.</small>
+                        }
+                        else
+                        {
+                            <ValidationMessage For="() => formModel.Senha" class="field-error" />
+                        }
+                    </div>
+
+                    @if (modoCadastro)
+                    {
+                        <div class="field">
+                            <label for="confirmar">Confirmar senha</label>
+                            <div class="input-wrap">
+                                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /><path d="M9 12l2 2 4-4" /></svg>
+                                <InputText id="confirmar" type="@(mostrarSenha ? "text" : "password")" class="form-control"
+                                           autocomplete="new-password" @bind-Value="confirmarSenha" placeholder="••••••••" />
+                            </div>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(mensagem))
+                    {
+                        <div class="alert-error" role="alert">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+                            <span>@mensagem</span>
+                        </div>
+                    }
+
+                    <button type="submit" class="btn-primary">
+                        @(modoCadastro ? "Criar conta" : "Entrar")
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                    </button>
+                </EditForm>
+
+                <p class="switch-text">
+                    @(modoCadastro ? "Já tem uma conta?" : "Ainda não tem conta?")
+                    <button type="button" class="link-btn" @onclick="() => DefinirModo(!modoCadastro)">
+                        @(modoCadastro ? "Fazer login" : "Cadastre-se")
+                    </button>
+                </p>
+            </div>
+        </section>
     </div>
- </div>
+</div>
 
-@code{
+@code {
+    private LoginDto formModel = new();      // modelo do login
+    private ClienteDto formCadastro = new(); // modelo do cadastro
 
-@using MeuProjeto.Application.DTOs;
+    // "Confirmar senha" é só da tela, por isso não faz parte do ClienteDto
+    private string confirmarSenha = "";
 
-    private LoginDto loginModel = new();
-    private string mensagemErro = "";
+    private bool modoCadastro;
+    private bool mostrarSenha;
+    private string mensagem = "";
 
-    private void FazerLogin()
+    // Modelo que o EditForm valida no momento
+    private object ModeloAtual => modoCadastro ? formCadastro : formModel;
+
+    private void DefinirModo(bool cadastroAtivo)
     {
-        // TODO: Chamar aqui o seu serviço de autenticação do backend
+        if (modoCadastro == cadastroAtivo) return;
 
-        if(string.IsNullOrWhiteSpace(loginModel.Email)|| string.IsNullOrWhiteSpace(loginModel.Senha))
-        {
-            mensagemErro = "Por favor, preencha todos os campos.";
-            return;
-        }
-
-        if(!IsValidEmail(loginModel.Email))
-        {
-            mensagemErro = "Por favor, informe um email válido.";
-            return;
-        }
-
-        if(loginModel.Senha.Length < 4)
-        {
-            mensagemErro = "A senha deve ter no mínimo 4 caracteres.";
-            return;
-        }
-        
-        mensagemErro = ""; // Limpa a mensagem de erro se tudo estiver correto
-
-        // Redireciona para o painel central após o sucesso
-        Navigation.NavigateTo("/Dashboard");
+        modoCadastro = cadastroAtivo;
+        mostrarSenha = false;
+        mensagem = "";
+        formModel = new();
+        formCadastro = new();
+        confirmarSenha = "";
     }
 
-    private bool IsValidEmail(string email)
+    // Só é chamado quando o DTO passou nas validações dos atributos
+    private void EnviarFormulario()
     {
-        try
+        if (modoCadastro && formCadastro.Senha != confirmarSenha)
         {
-            var addr = new System.Net.Mail.MailAddress(email);
-            return addr.Address == email;
+            mensagem = "As senhas não conferem.";
+            return;
         }
-        catch
-        {
-            return false;
-        }
+
+        mensagem = "";
+        Navigation.NavigateTo("/Dashboard");
     }
 }

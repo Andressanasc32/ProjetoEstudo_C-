@@ -24,7 +24,7 @@ public class ClienteRepository : IClienteRepository
 
         }
 
-        public async Task<Usuarios> ObterPorEmail(string email)
+        public async Task<Usuarios> ObterPorEmailAsync(string email)
         {
           return await _context.Usuarios.FirstOrDefaultAsync(u => u.Email == email);
         }

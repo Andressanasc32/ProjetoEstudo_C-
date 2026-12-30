@@ -1,5 +1,4 @@
 ﻿using MeuProjeto.Application.DTOs;
-<<<<<<< HEAD
 using MeuProjeto.Application.Services;
 using MeuProjeto.Domain.Interfaces;
 

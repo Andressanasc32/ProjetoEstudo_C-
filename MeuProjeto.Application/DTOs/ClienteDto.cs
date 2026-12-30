@@ -1,19 +1,18 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace MeuProjeto.Application.DTOs
 {
     public class ClienteDto
     {
-<<<<<<< HEAD
-        public string Nome { get; set; }= String.Empty; // Inicializado para evitar o erro de nulo
-        public string Email { get; set; }= String.Empty; 
-        public string Senha { get; set; }= String.Empty;
-=======
-        public string Nome { get; set; }= string.Empty; // Inicializado para evitar o erro de nulo
-        public string Email { get; set; }= string.Empty; 
-        public string Senha { get; set; }= string.Empty;
->>>>>>> 5e72bbf70c813bda8ab77ede0ac4c4a2d8e2609f
+        [Required(ErrorMessage = "O campo Nome é obrigatório")]
+        public string Nome { get; set; } = string.Empty; // Inicializado para evitar o erro de nulo
+
+        [Required(ErrorMessage = "O campo Email é obrigatório")]
+        [EmailAddress(ErrorMessage = "O campo Email deve ser um endereço de email válido")]
+        public string Email { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "O campo Senha é obrigatório")]
+        [MinLength(4, ErrorMessage = "A senha precisa ter pelo menos 4 caracteres")] // mesma regra do ClienteService
+        public string Senha { get; set; } = string.Empty;
     }
 }
